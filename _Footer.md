@@ -39,28 +39,49 @@
 
 Пример кода для тестирования с Playwright:
 
-```javascript
-const { test, expect } = require('@playwright/test');
+`import re`
+`from playwright.sync_api import Playwright, sync_playwright, expect`
 
-test('создание виртуальной машины', async ({ page }) => {
-  // Переход на страницу для создания виртуальной машины
-  await page.goto('http://localhost:8000/virtuals/create');
+`def run(playwright: Playwright) -> None:`
+    `# Запуск браузера Chromium в режиме отображения`
+    `browser = playwright.chromium.launch(headless=False)  # headless=False для отображения браузера`
+    `context = browser.new_context()  # Новый контекст браузера для изоляции теста`
 
-  // Ввод данных
-  await page.fill('input[name="hostname"]', 'VM-001');
-  await page.fill('input[name="address"]', '192.168.1.10');
-  await page.fill('input[name="port"]', '22');
-  await page.selectOption('select[name="protocol"]', 'ssh');
-  await page.fill('input[name="user_vm"]', 'user');
-  await page.fill('input[name="password_vm"]', 'password');
+    `# Начало отслеживания (tracing) перед созданием или навигацией по странице`
+    `context.tracing.start(screenshots=True, snapshots=True, sources=True)`
 
-  // Отправка формы
-  await page.click('button[type="submit"]');
+    `# Открытие новой страницы в контексте`
+    `page = context.new_page()`
 
-  // Проверка успешного создания
-  await expect(page).toHaveText('Виртуальная машина успешно создана');
-});
-```
+    `# Навигация на страницу логина административной панели`
+    `page.goto("http://localhost:8000/admin/login/?next=/admin/")`
+
+    `# Ввод имени пользователя`
+    `page.get_by_role("textbox", name="Username:").click()  # Клик на поле ввода имени пользователя`
+    `page.get_by_role("textbox", name="Username:").fill("admin")  # Заполнение поля имени пользователя`
+    `page.get_by_role("textbox", name="Username:").press("Enter")  # Нажатие клавиши Enter для перехода`
+
+    `# Ввод пароля`
+    `page.get_by_role("textbox", name="Password:").click()  # Клик на поле ввода пароля`
+    `page.get_by_role("textbox", name="Password:").fill("123987")  # Заполнение поля пароля`
+    `page.get_by_role("textbox", name="Password:").press("Enter")  # Нажатие клавиши Enter для продолжения`
+
+    `# Нажатие на кнопку для выполнения входа`
+    `page.get_by_role("button", name="Log in").click()`
+
+    `# --------------------- (Тест завершён на этом шаге)`
+
+    `# Остановка отслеживания действий (tracing) и экспорт результатов в ZIP-архив`
+    `context.tracing.stop(path="playwright/trace.zip")`
+
+    `# Закрытие контекста и браузера после завершения теста`
+    `context.close()`
+    `browser.close()`
+
+`# Запуск теста с использованием Playwright`
+`with sync_playwright() as playwright:`
+    `run(playwright)`
+
 
 #### 5.2 Испытания на производительность и надежность
 Испытания на производительность и надежность проводятся для оценки быстродействия программы при различных нагрузках, а также для оценки устойчивости программы к сбоям и ошибкам. В качестве метода тестирования производительности и надежности используется нагрузочное тестирование.
@@ -70,3 +91,4 @@ test('создание виртуальной машины', async ({ page }) =>
 - Оценка поведения программы при многократном росте нагрузки, мониторинг времени отклика и отказоустойчивости.
 
 ---
+
